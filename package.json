@@ -1,0 +1,27 @@
+{
+  "name": "airbnb",
+  "version": "1.0.0",
+  "description": "",
+  "homepage": "https://github.com/aditya-nehare/Airbnb#readme",
+  "bugs": {
+    "url": "https://github.com/aditya-nehare/Airbnb/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/aditya-nehare/Airbnb.git"
+  },
+  "license": "ISC",
+  "author": "Aditya Nehare",
+  "type": "module",
+  "main": "App.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "dependencies": {
+    "ejs": "^5.0.2",
+    "ejs-mate": "^4.0.0",
+    "express": "^5.2.1",
+    "nodemon": "^3.1.14",
+    "path": "^0.12.7"
+  }
+}
