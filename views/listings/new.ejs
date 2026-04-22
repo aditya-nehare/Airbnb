@@ -1,37 +1,64 @@
 <% layout("layouts/boilerplate") %>
 
-<h1 class="mb-4">Create New Listing</h1>
+<div class="container mt-4">
+  <div class="row g-4 align-items-stretch">
+    <div class="col-lg-6">
+      <div class="h-100  rounded-4" style="background-color: #f8f9fa">
+        <img
+          src="https://4kwallpapers.com/images/walls/thumbs_3t/7559.jpg"
+          alt="Listing"
+          class="w-100 h-100 rounded-4"
+          style="object-fit: cover"
+        />
+      </div>
+    </div>
+    <div class="col-lg-6">
+      <div class="h-100 p-4 rounded-4" style="background-color: #f8f9fa">
+        <h4 class="mb-4 fw-semibold">Create New Listing</h4>
 
-<form action="/listings" method="POST">
-  <div class="mb-3">
-    <label class="form-label">Title</label>
-    <input name="listing[title]" class="form-control" required />
+        <form action="/listings" method="POST" enctype="multipart/form-data">
+          <div class="mb-3">
+            <label class="form-label small">Title</label>
+            <input name="listing[title]" class="form-control" required />
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label small">Image URL</label>
+            <input type="file" name="image" class="form-control" />
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label small">Price</label>
+            <input
+              name="listing[price]"
+              type="number"
+              class="form-control"
+              required
+            />
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label small">Location</label>
+            <input name="listing[location]" class="form-control" required />
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label small">Country</label>
+            <input name="listing[country]" class="form-control" required />
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label small">Description</label>
+            <textarea
+              name="listing[description]"
+              class="form-control"
+              rows="3"
+            ></textarea>
+          </div>
+
+          <button class="btn btn-dark w-100">Add Listing</button>
+        </form>
+      </div>
+    </div>
   </div>
-
-  <div class="mb-3">
-    <label class="form-label">Image URL</label>
-    <input name="listing[image]" class="form-control" />
-  </div>
-
-  <div class="mb-3">
-    <label class="form-label">Price</label>
-    <input name="listing[price]" type="number" class="form-control" required />
-  </div>
-
-  <div class="mb-3">
-    <label class="form-label">Location</label>
-    <input name="listing[location]" class="form-control" required />
-  </div>
-
-  <div class="mb-3">
-    <label class="form-label">Country</label>
-    <input name="listing[country]" class="form-control" required />
-  </div>
-
-  <div class="mb-3">
-    <label class="form-label">Description</label>
-    <textarea name="listing[description]" class="form-control"></textarea>
-  </div>
-
-  <button class="btn btn-success">Add Listing</button>
-</form>
+</div>

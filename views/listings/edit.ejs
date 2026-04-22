@@ -1,65 +1,85 @@
 <% layout("layouts/boilerplate") %>
 
-<h1 class="mb-4">Update Listing</h1>
+<div class="container mt-4 font-monospace">
+  <div class="row g-4 align-items-stretch">
+    <div class="col-lg-6">
+      <div class="h-100 p-3 rounded-4" style="background-color: #f8f9fa">
+        <img
+          id="previewImage"
+          src="<%= listing.image %>"
+          alt="Preview"
+          class="w-100 h-100 rounded-4"
+          style="object-fit: cover"
+        />
+      </div>
+    </div>
 
-<form action="/listings/<%= listing._id %>?_method=PATCH" method="POST">
-  <div class="mb-3">
-    <label class="form-label">Title</label>
-    <input
-      name="listing[title]"
-      value="<%= listing.title %>"
-      class="form-control"
-      required
-    />
+    <div class="col-lg-6">
+      <div class="h-100 p-4 rounded-4" style="background-color: #f8f9fa">
+        <h4 class="mb-4 fw-semibold">Update Listing</h4>
+
+        <form action="/listings/<%= listing._id %>?_method=PATCH" method="POST" enctype="multipart/form-data">
+          <div class="mb-3">
+            <label class="form-label small">Title</label>
+            <input
+              name="listing[title]"
+              value="<%= listing.title %>"
+              class="form-control"
+              required
+            />
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label small">Image URL</label>
+            <input
+              type="file"
+              id="imageInput"
+              name="image"
+              class="form-control"
+            />
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label small">Price</label>
+            <input
+              name="listing[price]"
+              value="<%= listing.price %>"
+              type="number"
+              class="form-control"
+              required
+            />
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label small">Location</label>
+            <input
+              name="listing[location]"
+              value="<%= listing.location %>"
+              class="form-control"
+              required
+            />
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label small">Country</label>
+            <input
+              name="listing[country]"
+              value="<%= listing.country %>"
+              class="form-control"
+              required
+            />
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label small">Description</label>
+            <textarea name="listing[description]" class="form-control" rows="3">
+<%= listing.description %></textarea
+            >
+          </div>
+
+          <button class="btn btn-dark w-100">Update Listing</button>
+        </form>
+      </div>
+    </div>
   </div>
-
-  <div class="mb-3">
-    <label class="form-label">Image URL</label>
-    <input
-      name="listing[image]"
-      value="<%= listing.image %>"
-      class="form-control"
-    />
-  </div>
-
-  <div class="mb-3">
-    <label class="form-label">Price</label>
-    <input
-      name="listing[price]"
-      value="<%= listing.price %>"
-      type="number"
-      class="form-control"
-      required
-    />
-  </div>
-
-  <div class="mb-3">
-    <label class="form-label">Location</label>
-    <input
-      name="listing[location]"
-      value="<%= listing.location %>"
-      class="form-control"
-      required
-    />
-  </div>
-
-  <div class="mb-3">
-    <label class="form-label">Country</label>
-    <input
-      name="listing[country]"
-      value="<%= listing.country %>"
-      class="form-control"
-      required
-    />
-  </div>
-
-  <div class="mb-3">
-    <label class="form-label">Description</label>
-    <textarea name="listing[description]" class="form-control">
-<%= listing.description %>
-    </textarea>
-  </div>
-
-  <button class="btn btn-success">Update Listing</button>
-
-</form>
+</div>

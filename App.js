@@ -1,13 +1,33 @@
+import flash from "connect-flash";
+import MongoStore from "connect-mongo";
+import cookieParser from "cookie-parser";
+import dotenv from "dotenv";
 import ejsMate from "ejs-mate";
 import express from "express";
+import session from "express-session";
 import methodOverride from "method-override";
 import mongoose from "mongoose";
-import path from "path";
+import multer from "multer";
+import passport from "passport";
+import LocalStrategy from "passport-local";
+import path, { dirname } from "path";
+import { fileURLToPath } from "url";
 
-import listingSchema from "./models/listSchema.js";
+dotenv.config();
+
+import listingRoutes from "./routes/listing.js";
+import reviewRoutes from "./routes/review.js";
+import userRoutes from "./routes/user.js";
+
+import { storage } from "./cloudConfig.js";
+import Listing from "./models/listing.js";
+import User from "./models/user.js";
+import wrapAsync from "./utils/wrapAsync.js";
+
+import { fileFilter } from "./middleware.js";
 
 async function main() {
-  await mongoose.connect("mongodb://127.0.0.1:27017/Airbnb");
+  await mongoose.connect(process.env.MONGO_URL);
 }
 
 main()
@@ -19,70 +39,93 @@ main()
   });
 
 const app = express();
-const port = 8080;
+const port = process.env.PORT;
+const upload = multer({ storage, fileFilter });
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = dirname(__filename);
+
+const store = MongoStore.create({
+  mongoUrl: process.env.MONGO_URL,
+  crypto: {
+    secret: process.env.SESSION_SECRET,
+  },
+  touchAfter: 24 * 3600,
+});
+
+store.on("error", (err) => {
+  console.log("ERROR in MONGO SESSION STOTE", err);
+});
 
 app.engine("ejs", ejsMate);
 app.set("view engine", "ejs");
-app.set("views", path.join(process.cwd(), "views"));
+app.set("views", path.join(__dirname, "views"));
 
+//Middleware
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(methodOverride("_method"));
-
-app.get("/", (req, res) => {
-  res.send("Home");
+app.use(express.static(path.join(__dirname, "public")));
+app.use(cookieParser());
+app.use(
+  session({
+    store,
+    name: "session",
+    secret: process.env.SESSION_SECRET,
+    resave: false,
+    saveUninitialized: false,
+    cookie: {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      maxAge: 1000 * 60 * 60 * 24,
+    },
+  })
+);
+app.use(passport.initialize());
+app.use(passport.session());
+app.use(flash());
+app.use((req, res, next) => {
+  res.locals.success = req.flash("success");
+  res.locals.error = req.flash("error");
+  res.locals.currUser = req.user;
+  next();
 });
+app.use((err, req, res, next) => {
+  if (err.name === "MulterError") {
+    return res.status(400).send(err.message);
+  }
+  next(err);
+});
+
+passport.use(new LocalStrategy(User.authenticate()));
+
+passport.serializeUser(User.serializeUser());
+passport.deserializeUser(User.deserializeUser());
+
+app.get(
+  "/",
+  wrapAsync(async (req, res) => {
+    const listings = await Listing.find();
+    res.render("home", { listings });
+  })
+);
 
 //INDEX
-app.get("/listings", async (req, res) => {
-  const listings = await listingSchema.find();
-  res.render("listings/index", { listings });
-});
+app.get(
+  "/listings",
+  wrapAsync(async (req, res) => {
+    const listings = await Listing.find();
+    res.render("listings/index", { listings });
+  })
+);
 
-//NEW
-app.get("/listings/new", (req, res) => {
-  res.render("listings/new");
-});
+app.use("/listings", listingRoutes);
+app.use("/listings/:id/reviews", reviewRoutes);
+app.use("/", userRoutes);
 
-app.post("/listings", async (req, res) => {
-  let newListing = req.body.listing;
-  await listingSchema.insertOne(newListing);
-  res.redirect("/listings");
-});
-
-//EDIT
-app.get("/listings/:id/edit", async (req, res) => {
-  let { id } = req.params;
-  let listing = await listingSchema.findById(id);
-  if (!listing) {
-    return res.send("Listing not found");
-  }
-  res.render("listings/edit", { listing });
-});
-
-app.patch("/listings/:id", async (req, res) => {
-  let { id } = req.params;
-  let updateListing = req.body.listing;
-  console.log(updateListing);
-
-  await listingSchema.findByIdAndUpdate(id, updateListing);
-  res.redirect(`/listings/${id}`);
-});
-
-//DELETE
-app.delete("/listings/:id", async (req, res) => {
-  const { id } = req.params;
-  await listingSchema.findByIdAndDelete(id);
-  res.redirect("/listings");
-});
-
-//SHOW ROUTE
-app.get("/listings/:id", async (req, res) => {
-  let { id } = req.params;
-  console.log(id);
-  let listing = await listingSchema.findById(id);
-  console.log(listing);
-  res.render("listings/show", { listing });
+//GLOBAL ERROR MIDDLEWARE
+app.use((err, req, res, next) => {
+  let { statusCode = 500, message = "Something went wrong" } = err;
+  res.status(statusCode).send(message);
 });
 
 app.listen(port, () => {

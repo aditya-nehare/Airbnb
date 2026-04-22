@@ -1,9 +1,12 @@
+import dotenv from "dotenv";
 import mongoose from "mongoose";
+dotenv.config();
+
 import ListingSchema from "../models/listSchema.js";
 
 import rawdata from "./data.js";
 
-const MONGO_URL = "mongodb://127.0.0.1:27017/Airbnb";
+const MONGO_URL = process.env.MONGO_URL;
 
 function DB() {
   try {
